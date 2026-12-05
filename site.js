@@ -2,7 +2,7 @@
  * 문의 메일·운영자 정보·약관·요금은 policy.js(앱과 같은 글, make_site.py 가 13_웹앱 에서 복사)에서 온다.
  * 2026-11-25: 영어 쪽(en/)과 요금 안내(pricing.html), Google Play 단추를 더함. 웹 점집(cheonyul.co.kr)과는 따로인 사이트다. */
 window.CHEONYUL_SITE = {
-  appStoreUrl: '',          // 예: https://apps.apple.com/kr/app/id0000000000 — 비어 있으면 「준비 중」
+  appStoreUrl: 'https://apps.apple.com/kr/app/id6837950266',   // iOS 1.0.1 출시(2026-12-06). 비어 있으면 「준비 중」
   playStoreUrl: '',         // 예: https://play.google.com/store/apps/details?id=com.hartland73.cheonyul
 };
 

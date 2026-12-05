@@ -28,11 +28,12 @@
   /* 서로 잇는 주소 — 앱 · 공개사이트 · 점집사이트가 모두 이 표를 본다(2026-11-22). 비어 있으면 그 단추는 안 보이거나 「준비 중」으로 뜬다.
    *   jeomjip   점집 사이트 주소(예: https://cheonyul.co.kr). 앱의 「천율에 관하여」에 「천율 점집」 단추가 생긴다. 2026-11-25 사용자 지시: 웹 점집은 값이 다른 독립 사이트라 앱(애플·안드로이드 모두)에서는 링크하지 않는다 — 비워 둘 것.
    *   appStore  애플 App Store 의 앱 주소(예: https://apps.apple.com/kr/app/id0000000000). 아이폰·아이패드·맥이 한 주소다.
-   *   macStore  맥 앱이 따로 등록되면 그 주소(없으면 appStore 를 쓴다)
+   *   macStore  맥 앱 주소. 맥은 따로 심사받으니 승인되어 스토어에 뜬 뒤에 채운다 — 비어 있으면 맥 칸은 「출시 준비 중」
+   *             (아이폰 주소로 넘기지 않는다, 2026-12-05). iOS 1.0.1 은 2026-12-06 출시 — appStore 에 넣음
    *   playStore 구글 플레이의 앱 주소(예: https://play.google.com/store/apps/details?id=com.hartland73.cheonyul). 정식 출시 뒤에 채운다(2026-12-01)
    *   inApple   true 로 하면 애플 앱 안에서도 점집 단추를 보여 준다. **기본 false** — 애플은 앱 안에서 바깥 결제처로
    *             이끄는 단추를 심사에서 막는다(심사 지침 3.1.1 · 3.1.3). 안드로이드·윈도우·웹에서는 늘 보인다. */
-  const LINKS = { jeomjip: '', appStore: '', macStore: '', playStore: '', inApple: false };
+  const LINKS = { jeomjip: '', appStore: 'https://apps.apple.com/kr/app/id6837950266', macStore: '', playStore: '', inApple: false };
 
   /* 앱 요금 안내(2026-11-25) — 애플(아이폰·아이패드·맥)과 안드로이드(Google Play)는 **같은 상품 · 같은 값 · 같은 방법**.
    * 값은 한국 스토어 기준 원(부가세 포함). 다른 나라에서는 각 스토어가 그 나라 돈으로 정한 값이 구매 화면에 뜬다.
