@@ -12,18 +12,22 @@
 (function (global) {
   'use strict';
 
-  const VERSION = '2026-12-02';          // 바꾸면 처음 안내가 한 번 더 뜬다(undam.notice). 12-02: 무료 범위(오늘 운 전부 · 맛보기) · 기본팩 그림 · 윈도우 판 조항
+  const VERSION = '2026-12-17';          // 바꾸면 처음 안내가 한 번 더 뜬다(undam.notice). 12-17: 처리방침에 만세력 셈(출생지 경도는 저장 안 함) 명시 · 맥 앱 주소. 12-16: 무료 만세력 추가. 12-02: 무료 범위(오늘 운 전부 · 맛보기) · 기본팩 그림 · 윈도우 판 조항
+  /* 상호 · 사업자등록번호 · 주소 · 전화 · 메일은 글자 그대로 적지 않는다(2026-12-10 주인 요청) — 소스만 긁어 가는 봇이
+   * 주소록을 못 만들게 글자 번호(+11)로 적고, 화면에 그릴 때만 맞춘다. 사람에게는 전과 똑같이 보인다(전자상거래법 제10조 — 숨기지 않는다).
+   * 값을 바꿀 때: py -c "print([ord(c)+11 for c in '새 값'])" 로 지은 수를 넣는다. */
+  const U = a => String.fromCharCode.apply(null, a.map(n => n - 11));
   const OPERATOR = {
     name: '천율',        // 상호 또는 운영자 이름
     owner: '허준석',       // 대표자
     officer: '허준석',     // 개인정보 보호책임자 이름
-    contact: 'herjunsek@gmail.com',     // 문의 연락처(이메일 등)
-    bizno: '108-18-47814',       // 사업자등록번호
+    contact: U([115, 112, 119, 123, 75, 110, 115, 112, 122, 121, 132, 128, 119, 57, 110, 122, 57, 118, 125]),   // 문의 연락처 — 회사 도메인 메일(ImprovMX 가 주인 메일로 넘김, 2026-12-10 주인 결정)
+    bizno: U([60, 59, 67, 56, 60, 67, 56, 63, 66, 67, 60, 63]),   // 사업자등록번호
     // ── 사업자 정보(2026-11-22, 사용자가 준 사업자등록증·통신판매업 신고증에서) — 전자상거래법이 사이트에 적으라는 것 ──
-    bizname: '컴닥터 허준',                       // 사업자등록증의 상호(간판 이름 「천율」과 다르다)
+    bizname: U([52991, 45808, 53563, 43, 54739, 51467]),   // 사업자등록증의 상호(간판 이름 「천율」과 다르다)
     mailorder: '2020-서울용산-2192',              // 통신판매업 신고번호 — 천율 도메인을 넣는 **변경신고 뒤에** 그대로 쓴다
-    address: '서울특별시 용산구 새창로45길 79(신계동)',   // 사업장 소재지
-    tel: '02-3141-3706',                          // 전화(2026-11-22 사용자 「일단 이 번호로」)
+    address: U([49447, 50883, 53956, 48335, 49895, 43, 50868, 49339, 44407, 43, 49363, 52296, 47207, 63, 64, 44611, 43, 66, 68, 51, 49899, 44239, 46052, 52]),   // 사업장 소재지
+    tel: U([59, 61, 56, 62, 60, 63, 60, 56, 62, 66, 59, 65]),   // 전화(2026-11-22 사용자 「일단 이 번호로」)
   };
   /* 서로 잇는 주소 — 앱 · 공개사이트 · 점집사이트가 모두 이 표를 본다(2026-11-22). 비어 있으면 그 단추는 안 보이거나 「준비 중」으로 뜬다.
    *   jeomjip   점집 사이트 주소(예: https://cheonyul.co.kr). 앱의 「천율에 관하여」에 「천율 점집」 단추가 생긴다. 2026-11-25 사용자 지시: 웹 점집은 값이 다른 독립 사이트라 앱(애플·안드로이드 모두)에서는 링크하지 않는다 — 비워 둘 것.
@@ -33,7 +37,7 @@
    *   playStore 구글 플레이의 앱 주소(예: https://play.google.com/store/apps/details?id=com.hartland73.cheonyul). 정식 출시 뒤에 채운다(2026-12-01)
    *   inApple   true 로 하면 애플 앱 안에서도 점집 단추를 보여 준다. **기본 false** — 애플은 앱 안에서 바깥 결제처로
    *             이끄는 단추를 심사에서 막는다(심사 지침 3.1.1 · 3.1.3). 안드로이드·윈도우·웹에서는 늘 보인다. */
-  const LINKS = { jeomjip: '', appStore: 'https://apps.apple.com/kr/app/id6837950266', macStore: '', playStore: '', inApple: false };
+  const LINKS = { jeomjip: '', appStore: 'https://apps.apple.com/kr/app/id6837950266', macStore: 'https://apps.apple.com/kr/app/id6837950266?platform=mac', playStore: '', inApple: false };
 
   /* 앱 요금 안내(2026-11-25) — 애플(아이폰·아이패드·맥)과 안드로이드(Google Play)는 **같은 상품 · 같은 값 · 같은 방법**.
    * 값은 한국 스토어 기준 원(부가세 포함). 다른 나라에서는 각 스토어가 그 나라 돈으로 정한 값이 구매 화면에 뜬다.
@@ -43,8 +47,8 @@
   const PRICING = [
     { id: 'free', kind: { ko: '무료', en: 'Free' }, price: 0, name: { ko: '무료', en: 'Free' },
       // 2026-12-01 주인 「오늘의 운세만 무료, 나머지는 맛보기」(v211~v224) — 결론은 보이고 까닭은 잠근다. 자리마다의 경계는 grade.js FEATURES 의 free 글
-      what: { ko: '오늘 운은 전부. 그 밖의 풀이는 맛보기 — 사주 팔자표 · 오행 · 열두 별 · 인생 흐름 · 점괘 네 장(작은 그림 · 기본 화풍)과 첫 문장 · 토정 총운과 이번 달 · 궁합 점수와 세 관문 · 오늘의 인연 · 이름 풀이 첫 대목과 후보 3개 · 택일 하루 판정',
-              en: 'The full daily fortune. Everything else as a preview — Saju chart, five elements, twelve stars and life flow · four fortune cards (small images, basic style) with their first lines · Tojeong overview and this month · compatibility score and three checks · today’s connection · the first part of a name reading and 3 candidates · a one-day verdict for date selection' } },
+      what: { ko: '오늘 운과 만세력(여덟 글자 · 대운 · 절기 · 쉽게 풀어 보기)은 전부. 그 밖의 풀이는 맛보기 — 사주 팔자표 · 오행 · 열두 별 · 인생 흐름 · 점괘 네 장(작은 그림 · 기본 화풍)과 첫 문장 · 토정 총운과 이번 달 · 궁합 점수와 세 관문 · 오늘의 인연 · 이름 풀이 첫 대목과 후보 3개 · 택일 하루 판정',
+              en: 'The full daily fortune and the full Manseryeok (birth chart, ten-year cycles, solar terms, plain-language notes). Everything else as a preview — Saju chart, five elements, twelve stars and life flow · four fortune cards (small images, basic style) with their first lines · Tojeong overview and this month · compatibility score and three checks · today’s connection · the first part of a name reading and 3 candidates · a one-day verdict for date selection' } },
     { id: 'fortune', kind: { ko: '한 번 구매', en: 'One-time' }, price: 3300, name: { ko: '2027 신년운세', en: '2027 New Year Fortune' },
       what: { ko: '2027년 토정비결 열두 달 풀이 — 구매 뒤 처음 정한 한 사람의 것', en: 'The Tojeong reading for all twelve months of 2027 — for the one person you choose first after buying' } },
     { id: 'basic', kind: { ko: '한 번 구매(평생)', en: 'One-time (lifetime)' }, price: 22000, name: { ko: '기본팩', en: 'Basic Pack' },
@@ -93,6 +97,7 @@
     lead: '천율의 풀이는 우리 땅에서 오래도록 전해 온 전통 사주 풀이에 바탕을 둡니다. 셈하는 법은 전통을 그대로 따르고, 풀이 글과 그림은 모두 오늘의 말로 새로 지었습니다.',
     items: [
       ['사주 여덟 글자', '四柱八字', '태어난 해·달·날·시를 옛 달력의 글자(육십갑자) 여덟 자로 옮겨 타고난 바탕을 봅니다. 동아시아에서 천 년 넘게 써 온 방법입니다.'],
+      ['만세력', '萬歲曆', '해와 달, 절기의 움직임을 날마다 육십갑자로 적어 둔 달력입니다. 천율의 만세력은 입춘과 절기가 드는 시각을 기준으로 태어난 때의 여덟 글자와 10년마다 바뀌는 큰 흐름(대운)을 셈해 보여 드립니다.'],
       ['당사주', '唐四柱', '여덟 글자에 열두 별을 차례로 짚어 초년·청년·장년·말년의 흐름을 읽는 풀이입니다. 어려운 글 대신 그림으로 풀어, 예로부터 백성들 사이에 널리 전해 왔습니다.'],
       ['음양오행', '陰陽五行', '세상 만물이 음과 양, 그리고 나무·불·흙·쇠·물 다섯 기운의 어울림으로 움직인다고 보는 생각입니다. 주역에서 비롯해 성리학이 다듬어 온 우리 옛사람들의 세계관이며, 사주·궁합·택일·이름 풀이가 모두 여기에 뿌리를 둡니다.'],
       ['토정비결', '土亭秘訣', '조선의 학자 토정 이지함의 이름으로 전해 오는 한 해 운수 풀이입니다. 태어난 해·달·날로 괘를 뽑아 한 해의 흐름과 열두 달을 봅니다. 설이면 집집이 보던 세시풍속입니다.'],
@@ -135,7 +140,7 @@
 
   /* 이용 안내 — 책임의 범위를 쉬운 말로 */
   function guideHTML() {
-    return sec('천율이 드리는 것', p('천율은 예로부터 전해 온 당사주와 토정비결, 음양오행의 법식을 따라 사주·점괘·토정비결·궁합·택일·작명을 셈하고, ' +
+    return sec('천율이 드리는 것', p('천율은 예로부터 전해 온 당사주와 토정비결, 음양오행의 법식을 따라 사주·점괘·토정비결·궁합·택일·작명을 셈하고, 만세력은 입춘과 절기를 기준으로 따로 셈해, ' +
         '그 풀이를 오늘의 말로 새로 지어 보여 드립니다. 부적은 예로부터 전하는 도안을 새로 그린 그림입니다.')) +
       sec('풀이의 바탕', basisHTML()) +
       sec('풀이의 성격', p('당사주와 토정비결은 오랜 세월 이어 온 전통 해석입니다. 과학적으로 검증된 예측이 아니며, ' +
@@ -152,7 +157,7 @@
   function termsHTML() {
     return p(`이 약관은 ${esc(opName())}(이하 「운영자」)이 제공하는 천율 앱과 웹(이하 「천율」)을 쓰는 조건을 정합니다.`) +
       ol([
-        '<b>서비스</b> — 천율은 전통 당사주에 따른 사주·점괘·토정비결·궁합·택일·작명 풀이와 부적 그림, 상담 장부 기능을 제공합니다.',
+        '<b>서비스</b> — 천율은 전통 당사주에 따른 사주·점괘·토정비결·궁합·택일·작명 풀이와 절기 기준 만세력, 부적 그림, 상담 장부 기능을 제공합니다.',
         '<b>풀이의 성격</b> — 풀이는 전통 해석을 옮긴 참고용 콘텐츠이며, 미래의 일이나 특정한 결과를 보장하지 않습니다. 과학적으로 검증된 예측이 아닙니다.',
         '<b>이용자의 판단</b> — 천율의 풀이를 참고해 내린 결정과 그 결과는 이용자 본인의 판단에 따른 것입니다. 천율은 의료·법률·세무·투자 등 전문가의 판단을 대신하지 않습니다.',
         '<b>책임의 제한</b> — 운영자는 풀이 내용을 따르거나 따르지 않아 생긴 결과, 이용자가 기기에 저장한 정보의 분실(기기 고장·분실, 앱 삭제, 브라우저 저장 공간 삭제 등)에 대하여 책임을 지지 않습니다. ' +
@@ -160,7 +165,7 @@
         '<b>저장과 백업</b> — 천율은 입력한 정보를 이 기기 안에만 저장합니다. 기기를 바꾸거나 지우기 전에는 「더보기 › 이 앱 › 백업·복구」에서 백업 파일을 만들어 직접 옮겨 두십시오(기본팩·전체 평생·프로). 프로 이용자는 비밀번호로 잠근 <b>암호 백업</b> 파일을 만들어 다른 기기에서 이어 쓰거나 함께 일하는 사람에게 건넬 수 있습니다 — 기기 사이를 저절로 맞추는 기능은 아니며, 파일은 이용자가 직접 옮깁니다. 암호 백업의 비밀번호는 어디에도 저장되지 않아 잊으면 운영자도 풀 수 없습니다. 백업 파일을 어디에 두고 누구에게 건네는지는 이용자가 정하며, 그에 따른 책임은 이용자에게 있습니다. 다만 아이폰·아이패드·맥에서 기기 백업(아이클라우드 백업 등)을 켜 두면 앱 자료가 이용자 본인의 그 백업에 함께 담길 수 있습니다 — 이 백업은 이용자의 계정에만 있고 운영자는 볼 수 없습니다. 안드로이드 앱은 기기 백업에 자료를 싣지 않습니다.',
         '<b>손님 정보</b> — 상담 장부에 다른 사람의 정보를 저장하는 이용자는 그 정보를 맡아 관리하는 사람으로서 개인정보 보호 관련 법령을 지켜야 합니다. 손님에게 수집 사실과 쓰임을 알리고 동의를 받으며, 쓰임이 끝나면 지워 주십시오.',
         '<b>저작권</b> — 천율의 글·그림·화면 디자인·프로그램의 권리는 운영자에게 있습니다. 개인적인 이용(저장한 부적의 배경화면·인쇄, 결과의 개인 보관과 인쇄)을 넘어 복제·배포·판매·재가공하려면 운영자의 허락을 받아야 합니다.',
-        '<b>무료와 유료</b> — 천율은 무료로 내려받아 <b>오늘 운 전부</b>와, 그 밖의 풀이의 <b>맛보기</b>(결론과 첫 대목 — 자리마다의 범위는 「요금 안내」)를 쓸 수 있습니다. 더 깊은 풀이와 저장·인쇄는 아래 상품으로 엽니다.',
+        '<b>무료와 유료</b> — 천율은 무료로 내려받아 <b>오늘 운 전부</b>와 <b>만세력 전부</b>, 그리고 그 밖의 풀이의 <b>맛보기</b>(결론과 첫 대목 — 자리마다의 범위는 「요금 안내」)를 쓸 수 있습니다. 더 깊은 풀이와 저장·인쇄는 아래 상품으로 엽니다.',
         '<b>앱 안 구매(App Store · Google Play)</b> — 아이폰·아이패드·맥 앱과 안드로이드 앱은 <b>같은 상품을 같은 값, 같은 방법으로</b> 팝니다: 「신년운세」(그 해의 토정 열두 달, 구매 뒤 처음 정한 한 사람의 것 — 한 번 구매), 「기본팩」(사주·점괘·토정 깊은 풀이, 인연(연애), 인쇄·백업 — 한 번 구매), 「30일 이용권」(작명·궁합·택일 가운데 하나 — 저절로 갱신되지 않음), 「전체 평생」(기본팩과 작명·궁합·택일을 기간 없이 — 한 번 구매), 「천율 프로」(월 또는 연 자동 갱신 구독, 처음 1주 무료 체험). 값과 「어느 상품이 무엇을 여는지」는 구매 화면의 「한눈에 보기」 표와 「요금 안내」에 적습니다. ' +
         '산 것은 같은 스토어 계정의 기기에서 같게 열립니다 — Apple ID 면 아이폰·아이패드·맥 어디서나, 구글 계정이면 안드로이드 폰·태블릿 어디서나. 다만 App Store 와 Google Play 사이에는 옮겨지지 않습니다. ' +
         '30일 이용권은 산 때부터 30일 동안 씁니다. 아이폰·아이패드·맥에서는 기간 안에 다시 사면 남은 기간 뒤에 30일이 이어지고, 안드로이드에서는 쓰는 기간이 끝난 뒤에 다시 살 수 있습니다. ' +
@@ -170,7 +175,7 @@
           '애플 기기에서는 운영자가 나누어 주는 Apple 오퍼 코드(무료·할인 코드)를 앱의 「코드 입력」, App Store 의 「기프트 카드 또는 코드 사용」, 받은 교환 링크에서 쓸 수 있습니다. 코드는 Apple 이 확인·처리하며, 코드마다 쓸 수 있는 기간·횟수·대상이 정해져 있고, 같은 혜택은 한 사람이 한 번만 받을 수 있으며, 현금으로 바꾸거나 되팔 수 없습니다. 구독에 쓴 코드의 혜택 기간이 끝나면, 끝나기 24시간 전까지 해지하지 않는 한 정상 값으로 저절로 갱신됩니다. ' +
           'App Store 구매에는 이 약관과 함께 Apple 표준 사용권 계약(EULA)이, Google Play 구매에는 Google Play 서비스 약관이 적용됩니다.',
         // 2026-12-01 윈도우는 프로 시리얼이 없으면 무료 등급(v211~) — 시리얼 판매 조건은 판 곳(점빵 policy_web.js)의 약관에. 값·주소는 적지 않는다(애플 심사 3.1.1)
-        '<b>윈도우 판</b> — 윈도우 PC 용 천율은 App Store · Google Play 밖에서 배포합니다. 시리얼 없이 설치하면 무료(오늘 운 전부와 맛보기)로 쓰고, 프로는 따로 산 시리얼(정품 인증)로 그 PC 한 대에서 엽니다. 시리얼의 값 · 결제 · 환불 · 다시 발급 조건은 시리얼을 판 곳의 약관을 따르며, App Store · Google Play 의 구매와는 서로 이어지지 않습니다.',
+        '<b>윈도우 판</b> — 윈도우 PC 용 천율은 App Store · Google Play 밖에서 배포합니다. 시리얼 없이 설치하면 무료(오늘 운 · 만세력 전부와 맛보기)로 쓰고, 프로는 따로 산 시리얼(정품 인증)로 그 PC 한 대에서 엽니다. 시리얼의 값 · 결제 · 환불 · 다시 발급 조건은 시리얼을 판 곳의 약관을 따르며, App Store · Google Play 의 구매와는 서로 이어지지 않습니다.',
         '<b>유료 이용</b> — 유료 기능의 가격과 내용은 구매 화면에 표시합니다. 결제·환불은 구매한 판매처(앱 마켓 등)의 정책과 「전자상거래 등에서의 소비자보호에 관한 법률」·「콘텐츠산업 진흥법」 등 관계 법령을 따릅니다. ' +
           '사용을 시작한 디지털 콘텐츠는 청약철회가 제한될 수 있으며, 그런 경우 구매 전에 그 사실을 알립니다. 콘텐츠에 하자가 있거나 표시와 다르게 제공된 경우에는 법령에 따라 청약철회 또는 환불을 받을 수 있습니다.',
         '<b>금지 행위</b> — 프로그램을 뜯거나 고쳐 정품 인증·구매 확인을 우회하고 유료 기능을 여는 행위, 천율을 이용해 다른 사람의 권리를 침해하는 행위를 해서는 안 됩니다.',
@@ -194,7 +199,7 @@
         '<b>앱 안 구매</b> — App Store(안드로이드 앱은 Google Play)에서 산 기능은 Apple(Google)이 결제를 처리하며, 운영자는 이름·카드·Apple ID 같은 결제 정보를 받지 않습니다. ' +
           '앱은 Apple(Google)이 기기에 내려 주는 구매 기록(어떤 상품을 샀는지·구독이 살아 있는지)을 기기 안에서 확인해 기능을 열 뿐이며, 이 기록을 운영자의 서버로 보내지 않습니다. ' +
           'App Store · Google Play 의 판매 보고에는 개인을 알아볼 수 없는 판매 수량·금액만 운영자에게 전달됩니다. 천율 앱의 처리방침은 웹 점집(cheonyul.co.kr)과 따로이며, 웹 점집의 방침은 그 사이트에 있습니다.',
-        '<b>쓰는 목적</b> — 기기 안의 정보는 풀이를 셈하고 기록을 보여 주는 데만 씁니다. (App Store 밖 판에서 받은) 장치 번호와 연락처는 시리얼 발급·재발급과 구매 확인, 문의 회신에만 씁니다.',
+        '<b>쓰는 목적</b> — 기기 안의 정보는 풀이와 만세력(여덟 글자·대운·절기)을 이 기기 안에서 셈하고 기록을 보여 주는 데만 씁니다. 만세력에서 고르는 시각 보정·출생지(경도)는 그 자리의 셈에만 쓰고 따로 저장하거나 보내지 않습니다. (App Store 밖 판에서 받은) 장치 번호와 연락처는 시리얼 발급·재발급과 구매 확인, 문의 회신에만 씁니다.',
         '<b>보관 기간과 파기</b> — 기기 안의 정보는 이용자가 지울 때까지 남습니다(상담 장부의 삭제, 앱 삭제, 브라우저의 사이트 데이터 삭제). ' +
           '장치 번호와 연락처는 시리얼을 쓸 수 있는 동안 보관하고, 관계 법령이 보관을 정한 경우(예: 전자상거래법상 계약·결제 기록 5년) 그 기간이 지나면 지체 없이 파기합니다.',
         '<b>제3자 제공·처리 위탁</b> — 없습니다.',
@@ -250,7 +255,7 @@
   const nameEn = () => esc(OPERATOR.name === '천율' || !OPERATOR.name ? 'Cheonyul' : OPERATOR.name);
   const contactEn = () => (OPERATOR.contact ? `${OPERATOR.officer ? esc(OPERATOR.officer) + ' · ' : ''}${esc(OPERATOR.contact)}` : 'the contact on the store page where you downloaded the app');
   function guideEn() {
-    return sec('What Cheonyul offers', p('Cheonyul calculates Saju, fortune cards, the Tojeong yearly fortune, compatibility, date selection and naming using the traditional methods of Korean Dang-saju, Tojeong-bigyeol and yin-yang and the five elements, and presents the readings in newly written, plain modern language. Talismans are newly drawn from traditional designs.')) +
+    return sec('What Cheonyul offers', p('Cheonyul calculates Saju, the Manseryeok birth chart (by solar terms), fortune cards, the Tojeong yearly fortune, compatibility, date selection and naming using the traditional methods of Korean Dang-saju, Tojeong-bigyeol and yin-yang and the five elements, and presents the readings in newly written, plain modern language. Talismans are newly drawn from traditional designs.')) +
       sec('Nature of the readings', p('Dang-saju and Tojeong-bigyeol are long-standing traditional interpretations. They are not scientifically validated predictions, and readings can differ between interpreters and schools. Please use Cheonyul as reference material for reflection.')) +
       sec('Decisions are yours', p('Make decisions about marriage, moving, contracts, investment, treatment, study or work with your own judgement. We are not responsible for the results of decisions based on a reading, except for damage caused by our intent or gross negligence.')) +
       sec('Not a substitute for professional advice', p('Health-related readings are not a diagnosis, and readings about money or legal matters are not financial or legal advice. Consult medical institutions and qualified professionals.')) +
@@ -260,14 +265,14 @@
   function termsEn() {
     return p(`These Terms set the conditions for using the Cheonyul app and its web version (“Cheonyul”) provided by ${nameEn()} (“we”). If the Korean and English texts differ, the Korean text prevails.`) +
       ol([
-        '<b>Service</b> — Cheonyul provides Saju, fortune card, Tojeong yearly fortune, compatibility, date selection and naming readings based on traditional Korean Dang-saju, plus talisman images and a client notebook.',
+        '<b>Service</b> — Cheonyul provides Saju, fortune card, Tojeong yearly fortune, compatibility, date selection and naming readings based on traditional Korean Dang-saju, a solar-term Manseryeok birth chart, plus talisman images and a client notebook.',
         '<b>Nature of the readings</b> — Readings are reference content rendering traditional interpretations; they do not guarantee future events or outcomes and are not scientifically validated predictions.',
         '<b>Your judgement</b> — Decisions made with reference to a reading are your own. Cheonyul does not replace medical, legal, tax, investment or other professional judgement.',
         '<b>Limitation of liability</b> — We are not liable for results of following or not following readings, or for loss of data stored on your device (device failure or loss, deleting the app, clearing browser storage, etc.), except for damage caused by our intent or gross negligence and liability imposed on us by law.',
         '<b>Storage and backup</b> — Cheonyul stores what you enter only on this device. Before changing or wiping a device, make a backup file under More › About › Backup and restore and move it yourself (Basic Pack, Lifetime All Access or Pro). Pro users can create a <b>password-protected backup</b> to continue on another device or hand to a colleague — this is not automatic syncing; you move the file yourself. The password is not stored anywhere, so if you forget it nobody, including us, can open the file. Where you keep backup files and whom you give them to is your decision and your responsibility. On iPhone, iPad and Mac, device backups you turn on (such as iCloud Backup) may include app data; that backup exists only in your account and we cannot see it. The Android app does not include its data in device backups.',
         '<b>Client information</b> — If you store other people’s information in the client notebook, you are the person handling it and must follow personal-data laws: tell clients it is collected and why, get their consent, and delete it when no longer needed.',
         '<b>Copyright</b> — Rights in Cheonyul’s text, images, design and software belong to us. Beyond personal use (wallpaper or printing of saved talismans, keeping and printing your results), copying, distributing, selling or reworking requires our permission.',
-        '<b>Free and paid</b> — Cheonyul is free to download, with <b>the full daily fortune</b> and a <b>preview</b> of every other reading (the conclusion and the first part — see Pricing for what each screen shows). Deeper readings, saving and printing are opened by the items below.',
+        '<b>Free and paid</b> — Cheonyul is free to download, with <b>the full daily fortune</b>, <b>the full Manseryeok birth chart</b> and a <b>preview</b> of every other reading (the conclusion and the first part — see Pricing for what each screen shows). Deeper readings, saving and printing are opened by the items below.',
         '<b>In-app purchases (App Store · Google Play)</b> — The iPhone · iPad · Mac app and the Android app sell <b>the same items at the same prices, in the same way</b>: New Year Fortune (that year’s twelve Tojeong months, for the one person you choose first after buying — one-time), Basic Pack (in-depth Saju, cards and yearly fortune, relationships, print and backup — one-time), 30-Day Passes (one of naming, compatibility or date selection — not auto-renewing), Lifetime All Access (Basic Pack plus naming, compatibility and date selection with no time limit — one-time) and Cheonyul Pro (monthly or yearly auto-renewing subscription, first week free). Prices, and what each item unlocks, are shown in the “At a glance” table on the purchase screen and on the Pricing page. ' +
           'Purchases open on every device with the same store account (Apple ID: iPhone, iPad, Mac; Google account: Android phones and tablets), but do not move between the App Store and Google Play. A 30-Day Pass runs for 30 days from purchase; on Apple devices, buying again during the period adds 30 days after the remaining time, and on Android you can buy again after the period ends. ' +
           'On Apple devices, Apple Watch linking offers a 7-day free trial (no charge, once per Apple ID), continuing afterwards with the Basic Pack or Pro (not included in 30-Day Passes). ' +
@@ -275,7 +280,7 @@
           'Cancelling during a free trial means no charge; buying a subscription during a trial forfeits the rest of the trial. Manage or cancel in your App Store account settings (Apple) or Google Play › Payments & subscriptions (Android); request refunds from Apple or Google under their policies. ' +
           'On Apple devices, Apple offer codes (free or discount codes) that we hand out can be redeemed with Redeem Code in the app, Redeem Gift Card or Code in the App Store, or the redemption link you received. Codes are verified and processed by Apple; each code has its own validity period, limits and eligibility, each offer can be redeemed once per person, and codes cannot be exchanged for cash or resold. When a code’s offer period on a subscription ends, it renews automatically at the regular price unless cancelled at least 24 hours before the period ends. ' +
           'App Store purchases are also governed by Apple’s Standard Licensed Application End User License Agreement (EULA); Google Play purchases by the Google Play Terms of Service.',
-        '<b>Windows version</b> — Cheonyul for Windows PCs is distributed outside the App Store and Google Play. Installed without a serial it works at the free level (the full daily fortune and previews); Pro is unlocked on that one PC with a separately purchased serial (licence activation). The price, payment, refund and reissue terms of the serial follow the terms of the seller, and it is not linked to App Store or Google Play purchases.',
+        '<b>Windows version</b> — Cheonyul for Windows PCs is distributed outside the App Store and Google Play. Installed without a serial it works at the free level (the full daily fortune, the Manseryeok and previews); Pro is unlocked on that one PC with a separately purchased serial (licence activation). The price, payment, refund and reissue terms of the serial follow the terms of the seller, and it is not linked to App Store or Google Play purchases.',
         '<b>Paid use</b> — Prices and contents of paid features are shown on the purchase screen. Payments and refunds follow the policies of the store where you bought and applicable Korean law (including the Act on Consumer Protection in Electronic Commerce and the Content Industry Promotion Act). Withdrawal may be limited for digital content you have started using; we tell you before purchase where this applies. If content is defective or differs from its description, you may withdraw or be refunded as the law provides.',
         '<b>Prohibited conduct</b> — Do not decompile or modify the software to bypass licence or purchase checks and unlock paid features, or use Cheonyul to infringe the rights of others.',
         '<b>Changes</b> — We announce changes in the app 7 days before they take effect (30 days for changes unfavourable to users).',
@@ -288,7 +293,7 @@
         '<b>Information we collect</b> — Cheonyul has no sign-up and does not send what you enter to our servers. The app from the App Store (iPhone, iPad, Mac) and from Google Play (Android) has no serial activation, so we receive nothing. Only when you request activation for a version obtained outside the stores (such as Windows) do we receive the <b>device number</b> (a number derived one-way from the device’s unique identifiers; the original device details cannot be recovered from it, and it is used only so the serial works on that one device) and the <b>contact address</b> you send us.',
         '<b>Information stored only on your device</b> — Name, sex, date and time of birth (solar or lunar), client notebook entries (name, birth details, phone, address, notes, fees) and display settings are stored only in the app’s storage on this device (browser storage for the web version). We cannot see them. If you make a backup file (or Pro’s password-protected backup), it is saved only where you choose and never comes to us. Ask for permission before entering another person’s information (for example for compatibility). Cheonyul does not ask for sensitive information (health, beliefs, etc.); keep notebook notes to what is necessary.',
         '<b>In-app purchases</b> — Purchases through the App Store or Google Play are processed by Apple or Google; we do not receive your name, card or account details. The app only checks, on the device, the purchase records Apple or Google provide (which items you bought, whether a subscription is active) and does not send them to us. Store sales reports give us only anonymous quantities and amounts. The Cheonyul app’s policy is separate from the Cheonyul Fortune House website (cheonyul.co.kr), which has its own policy.',
-        '<b>Purposes</b> — On-device information is used only to calculate readings and show your records. Device numbers and contact addresses (for versions outside the stores) are used only for serial issuance, purchase confirmation and replies.',
+        '<b>Purposes</b> — On-device information is used only to calculate readings and the Manseryeok (eight characters, ten-year cycles, solar terms) on this device and to show your records. The time correction and birthplace (longitude) chosen in the Manseryeok are used only for that calculation and are neither stored separately nor sent anywhere. Device numbers and contact addresses (for versions outside the stores) are used only for serial issuance, purchase confirmation and replies.',
         '<b>Retention and deletion</b> — On-device information stays until you delete it (deleting notebook entries, deleting the app, clearing site data). Device numbers and contact addresses are kept while the serial is usable and, where the law requires retention (e.g. contract and payment records for 5 years under the E-Commerce Act), deleted without delay after that period.',
         '<b>Sharing with third parties / processors</b> — None.',
         '<b>External connections</b> — Fonts, images and reading data are all built into the app, so viewing readings or changing fonts makes no connection to outside servers (there are no analytics or advertising tools). The device talks to the App Store (or Google Play) only for in-app purchases and restoring them. When using the web version, the server providing the website may keep ordinary access logs, which we do not use to identify you.',
